@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Merwyn Prince Lobo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080808; --bg2: #0d0d0d; --surface: #111111; --border: #1e1e1e;
+      --accent: #e8002d; --accent2: #ff6b00; --text: #f0f0f0;
+      --muted: #555; --dim: #2a2a2a; --mc-green: #3a7d44; --mc-dirt: #6b4226;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; overflow-x: hidden; cursor: none; }
+    .cursor { position: fixed; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform 0.08s ease; mix-blend-mode: difference; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(232,0,45,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform 0.18s ease; }
+    ::-webkit-scrollbar { width: 3px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--accent); }
+    .bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .speed-lines { position: absolute; inset: 0; background: repeating-linear-gradient(92deg, transparent, transparent 120px, rgba(232,0,45,0.012) 120px, rgba(232,0,45,0.012) 121px); }
+    .pixel-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(58,125,68,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(58,125,68,0.018) 1px, transparent 1px); background-size: 40px 40px; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.07; animation: blobDrift 18s ease-in-out infinite alternate; }
+    .blob-1 { width: 600px; height: 600px; background: var(--accent); top: -100px; right: -100px; }
+    .blob-2 { width: 400px; height: 400px; background: var(--mc-green); bottom: 10%; left: -80px; animation-delay: -6s; }
+    .blob-3 { width: 300px; height: 300px; background: var(--accent2); top: 40%; left: 40%; animation-delay: -12s; opacity: 0.04; }
+    @keyframes blobDrift { from { transform: translate(0,0) scale(1); } to { transform: translate(30px,40px) scale(1.08); } }
+    .grain { position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); opacity: 0.35; }
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; border-bottom: 1px solid transparent; transition: border-color 0.4s, background 0.4s; }
+    nav.scrolled { border-color: var(--border); background: rgba(8,8,8,0.85); backdrop-filter: blur(12px); }
+    .nav-logo { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--muted); text-decoration: none; text-transform: uppercase; transition: color 0.2s; position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.25s ease; }
+    .nav-links a:hover { color: var(--text); } .nav-links a:hover::after { width: 100%; }
+    section { position: relative; z-index: 1; }
+    #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 60px; overflow: hidden; }
+    .hero-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.3em; color: var(--accent); text-transform: uppercase; margin-bottom: 28px; opacity: 0; animation: fadeUp 0.7s ease 0.3s forwards; display: flex; align-items: center; gap: 14px; }
+    .hero-tag::before { content: ''; display: block; width: 40px; height: 1px; background: var(--accent); }
+    .hero-name { font-family: 'Orbitron', monospace; font-size: clamp(52px, 8vw, 120px); font-weight: 900; line-height: 0.92; letter-spacing: -0.02em; opacity: 0; animation: slideIn 0.9s cubic-bezier(0.16,1,0.3,1) 0.5s forwards; }
+    .hero-name .line2 { color: transparent; -webkit-text-stroke: 1px rgba(240,240,240,0.25); display: block; }
+    .hero-name .accent { color: var(--accent); }
+    .hero-desc { margin-top: 36px; font-size: 14px; color: var(--muted); max-width: 420px; line-height: 1.8; font-weight: 300; opacity: 0; animation: fadeUp 0.7s ease 0.9s forwards; }
+    .hero-cta { margin-top: 52px; display: flex; gap: 20px; opacity: 0; animation: fadeUp 0.7s ease 1.1s forwards; }
+    .btn-primary { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 32px; background: var(--accent); color: #fff; text-decoration: none; border: none; cursor: none; position: relative; overflow: hidden; transition: transform 0.2s; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+    .btn-primary::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.1); transform: translateX(-100%); transition: transform 0.3s ease; }
+    .btn-primary:hover::after { transform: translateX(0); } .btn-primary:hover { transform: translateY(-2px); }
+    .btn-ghost { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; padding: 14px 32px; background: transparent; color: var(--muted); text-decoration: none; border: 1px solid var(--border); cursor: none; transition: color 0.2s, border-color 0.2s, transform 0.2s; }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); transform: translateY(-2px); }
+    .hero-stripe { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: stripeSlide 2s ease 1.5s forwards; opacity: 0; }
+    @keyframes stripeSlide { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+    .hero-lapnum { position: absolute; right: 60px; bottom: 60px; font-family: 'Orbitron', monospace; font-size: 140px; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(232,0,45,0.08); line-height: 1; user-select: none; opacity: 0; animation: fadeUp 1s ease 1.4s forwards; }
+    .pixel-deco { position: absolute; left: 60px; bottom: 60px; display: grid; grid-template-columns: repeat(4, 8px); gap: 3px; opacity: 0.18; animation: fadeUp 1s ease 1.6s forwards; }
+    .pixel-deco span { width: 8px; height: 8px; display: block; }
+    .pixel-deco span.g { background: var(--mc-green); } .pixel-deco span.d { background: var(--mc-dirt); } .pixel-deco span.e { background: transparent; }
+    #about { padding: 120px 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .about-img-wrap { position: relative; }
+    .about-img-wrap img { width: 100%; max-width: 320px; aspect-ratio: 1; object-fit: cover; filter: grayscale(20%); border: 1px solid var(--border); clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); transition: filter 0.3s; }
+    .about-img-wrap img:hover { filter: grayscale(0%); }
+    .about-img-wrap::before { content: ''; position: absolute; inset: -1px; background: linear-gradient(135deg, var(--accent), transparent 60%); clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px)); z-index: -1; max-width: calc(320px + 2px); opacity: 0.6; }
+    .pfp-tag { position: absolute; bottom: -20px; right: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .section-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.3em; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .section-eyebrow::before { content: ''; display: block; width: 28px; height: 1px; background: var(--accent); }
+    .section-title { font-family: 'Orbitron', monospace; font-size: clamp(28px, 4vw, 48px); font-weight: 700; line-height: 1.1; margin-bottom: 28px; }
+    .about-text { font-size: 14px; color: #888; line-height: 1.9; font-weight: 300; }
+    .about-text strong { color: var(--text); font-weight: 400; }
+    .about-stats { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .stat { border: 1px solid var(--border); padding: 16px; position: relative; overflow: hidden; }
+    .stat::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 0; background: var(--accent); transition: height 0.4s ease; }
+    .stat:hover::before { height: 100%; }
+    .stat-num { font-family: 'Orbitron', monospace; font-size: 28px; font-weight: 900; color: var(--accent); }
+    .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
+    #projects { padding: 120px 60px; }
+    .projects-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .project-card { background: var(--bg); padding: 36px; position: relative; overflow: hidden; transition: background 0.3s; cursor: none; }
+    .project-card:hover { background: var(--surface); }
+    .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform: scaleX(0); transform-origin: left; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); }
+    .project-card:hover::before { transform: scaleX(1); }
+    .project-card::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(232,0,45,0.03), transparent); transition: left 0.6s ease; pointer-events: none; }
+    .project-card:hover::after { left: 150%; }
+    .project-num { font-family: 'Orbitron', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.2em; margin-bottom: 16px; }
+    .project-title { font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 700; margin-bottom: 12px; transition: color 0.2s; }
+    .project-card:hover .project-title { color: var(--accent); }
+    .project-desc { font-size: 13px; color: #666; line-height: 1.7; font-weight: 300; }
+    .project-tags { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; padding: 4px 10px; border: 1px solid var(--dim); color: var(--muted); text-transform: uppercase; }
+    .project-card:hover .tag { border-color: rgba(232,0,45,0.3); color: #888; }
+    .project-links { margin-top: 24px; display: flex; gap: 16px; }
+    .project-link { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+    .project-link:hover { color: var(--accent); } .project-link svg { width: 12px; height: 12px; }
+    #skills { padding: 120px 60px; background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%); }
+    .skills-grid { margin-top: 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px; background: var(--border); border: 1px solid var(--border); }
+    .skill-group { background: var(--bg); padding: 32px; transition: background 0.3s; }
+    .skill-group:hover { background: var(--surface); }
+    .skill-group-title { font-family: 'Orbitron', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .skill-group-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .skill-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .skill-list li { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #777; display: flex; align-items: center; gap: 10px; transition: color 0.2s; }
+    .skill-list li:hover { color: var(--text); }
+    .skill-list li::before { content: ''; width: 4px; height: 4px; background: var(--accent); flex-shrink: 0; }
+    #learning { padding: 120px 60px; }
+    .learning-grid { margin-top: 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .learning-card { border: 1px solid var(--border); padding: 32px; position: relative; overflow: hidden; transition: border-color 0.3s, background 0.3s; }
+    .learning-card:hover { border-color: rgba(232,0,45,0.3); background: var(--surface); }
+    .learning-card::before { content: ''; position: absolute; bottom: 0; left: 0; height: 2px; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
+    .learning-card:hover::before { width: 100%; }
+    .learning-icon { font-size: 28px; margin-bottom: 16px; display: block; }
+    .learning-title { font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.05em; }
+    .learning-desc { font-size: 13px; color: #666; line-height: 1.7; font-weight: 300; }
+    .learning-status { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; }
+    .learning-status::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+    #contact { padding: 120px 60px; text-align: center; position: relative; }
+    .contact-inner { max-width: 600px; margin: 0 auto; }
+    .contact-title { font-family: 'Orbitron', monospace; font-size: clamp(32px, 5vw, 64px); font-weight: 900; line-height: 1; margin-bottom: 12px; }
+    .contact-title .dim { color: #f0f0f0; display: block; }
+    .contact-sub { font-size: 14px; color: var(--muted); margin-bottom: 48px; font-weight: 300; }
+    .contact-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 60px; }
+    .contact-link { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; padding: 16px 36px; text-decoration: none; border: 1px solid var(--border); color: var(--muted); display: flex; align-items: center; gap: 10px; transition: all 0.25s; position: relative; overflow: hidden; }
+    .contact-link::before { content: ''; position: absolute; inset: 0; background: var(--accent); transform: translateY(100%); transition: transform 0.3s ease; z-index: -1; }
+    .contact-link:hover { color: #fff; border-color: var(--accent); } .contact-link:hover::before { transform: translateY(0); }
+    .contact-link svg { width: 14px; height: 14px; }
+    .contact-mail { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+    .contact-mail a { color: var(--text); text-decoration: none; transition: color 0.2s; } .contact-mail a:hover { color: var(--accent); }
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 28px 60px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-left { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; }
+    .footer-right { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--dim); letter-spacing: 0.1em; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-40px) skewX(-3deg); } to { opacity: 1; transform: translateX(0) skewX(0); } }
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .section-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); position: relative; z-index: 1; }
+    @media (max-width: 768px) {
+      nav { padding: 18px 24px; } .nav-links { gap: 20px; } #hero { padding: 0 24px; }
+      #about { padding: 80px 24px; grid-template-columns: 1fr; gap: 40px; }
+      #projects, #skills, #learning, #contact { padding: 80px 24px; }
+      footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
+      .hero-lapnum { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="bg-layer">
+    <div class="speed-lines"></div><div class="pixel-grid"></div>
+    <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">MPL<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#learning">Learning</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <div class="hero-tag">CS Student &amp; Builder</div>
+    <h1 class="hero-name">
+      Merwyn<br/>
+      <span class="line2">Prince</span>
+      <span class="accent"> Lobo</span>
+    </h1>
+    <p class="hero-desc">Building things from scratch — from distributed GPU clusters to IoT devices. CS undergrad at PES University. Into ML, cybersecurity, IoT, and anything that pushes limits.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+    <div class="hero-lapnum">01</div>
+    <div class="pixel-deco">
+      <span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span>
+      <span class="g"></span><span class="d"></span><span class="d"></span><span class="g"></span>
+      <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+      <span class="e"></span><span class="d"></span><span class="d"></span><span class="e"></span>
+    </div>
+    <div class="hero-stripe"></div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section id="about">
+    <div class="about-img-wrap reveal">
+      <img src="https://github.com/Merwyn-Prince-Lobo.png" alt="Merwyn Prince Lobo"/>
+      <div class="pfp-tag">// github.com/Merwyn-Prince-Lobo</div>
+    </div>
+    <div class="about-content reveal">
+      <div class="section-eyebrow">About Me</div>
+      <h2 class="section-title">Builder.<br/>Tinkerer.<br/>Engineer.</h2>
+      <p class="about-text">
+        I'm a CS student at <strong>PES University</strong> obsessed with building things from the ground up.
+        From <strong>machine learning</strong> and <strong>cybersecurity</strong> to physically constructing
+        <strong>IoT devices</strong> and electronics projects — if it can be built, I want to build it.<br/><br/>
+        Passionate about embedded systems, low-level programming, and making hardware do things it probably shouldn't.
+        When I'm not coding, I'm sim racing, tuning cars, or crashing rockets.
+      </p>
+      <div class="about-stats">
+        <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Projects Built</div></div>
+        <div class="stat"><div class="stat-num">ML</div><div class="stat-label">&amp; Security</div></div>
+        <div class="stat"><div class="stat-num">&#8734;</div><div class="stat-label">Things to Build</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section id="projects">
+    <div class="projects-header reveal">
+      <div>
+        <div class="section-eyebrow">Projects</div>
+        <h2 class="section-title">Things I've Built</h2>
+      </div>
+    </div>
+    <div class="projects-grid" id="projectsGrid">
+      <div class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-title">GPU Render Cloud (LAN)</div>
+        <p class="project-desc">Distributed GPU computing tool built from scratch over LAN to render Unreal Engine scenes — no Pixel Streaming, no third-party tools. Pure low-level GPU orchestration.</p>
+        <div class="project-tags">
+          <span class="tag">Unreal Engine</span><span class="tag">Networking</span><span class="tag">GPU</span><span class="tag">C++</span>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/Merwyn-Prince-Lobo" target="_blank" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+     
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section id="skills">
+    <div class="reveal">
+      <div class="section-eyebrow">Skills</div>
+      <h2 class="section-title">What I Work With</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <div class="skill-group-title">Languages</div>
+        <ul class="skill-list">
+          <li>C / C++</li><li>Python</li><li>C# (Unity)</li><li>JavaScript</li><li>MATLAB</li>
+        </ul>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">Tools &amp; Platforms</div>
+        <ul class="skill-list">
+          <li>Unity 3D</li><li>Unreal Engine</li><li>Blender</li><li>Arduino / Embedded</li><li>Git / GitHub</li>
+        </ul>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">Domains</div>
+        <ul class="skill-list">
+          <li>Cybersecurity</li><li>IoT &amp; Electronics</li><li>Embedded Systems</li><li>Distributed Systems</li>
+        </ul>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">Hardware</div>
+        <ul class="skill-list">
+          <li>PCB Design</li><li>Rocketry &amp; Avionics</li><li>IoT Sensors</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section id="learning">
+    <div class="reveal">
+      <div class="section-eyebrow">Currently Learning</div>
+      <h2 class="section-title">Always in<br/>Progress.</h2>
+    </div>
+    <div class="learning-grid">
+      <div class="learning-card reveal">
+        <span class="learning-icon">&#129302;</span>
+        <div class="learning-title">Machine Learning / AI</div>
+        <p class="learning-desc">Exploring ML fundamentals — from supervised learning and neural networks to model training pipelines. Bridging theory with real project applications.</p>
+        <div class="learning-status">In Progress</div>
+      </div>
+      <div class="learning-card reveal">
+        <span class="learning-icon">&#127760;</span>
+        <div class="learning-title">Networking &amp; Protocols</div>
+        <p class="learning-desc">Diving deep into how data actually moves — TCP/IP, packet analysis, network architecture. Feeds directly into both cybersecurity and distributed systems work.</p>
+        <div class="learning-status">In Progress</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="section-eyebrow" style="justify-content:center;">Contact</div>
+      <h2 class="contact-title reveal">
+        Let's
+        <span class="dim">Connect</span>
+      </h2>
+      <p class="contact-sub reveal">Open to collabs, projects, or just talking about rockets and race cars.</p>
+      <div class="contact-links reveal">
+        <a href="https://www.linkedin.com/in/merwyn-prince-lobo-51ab4533a/" target="_blank" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="https://github.com/Merwyn-Prince-Lobo" target="_blank" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          GitHub
+        </a>
+        <a href="mailto:loboprince740@gmail.com" class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email
+        </a>
+      </div>
+      <div class="contact-mail reveal">or reach me directly at <a href="mailto:loboprince740@gmail.com">loboprince740@gmail.com</a></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-left">&#169; 2025 Merwyn Prince Lobo</div>
+    <div class="footer-right">Built with code, coffee &amp; curiosity</div>
+  </footer>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    });
+    (function animateRing() {
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+    document.querySelectorAll('a, button, .project-card, .stat').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+        ring.style.transform = 'translate(-50%,-50%) scale(1.5)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.transform = 'translate(-50%,-50%) scale(1)';
+      });
+    });
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 40); });
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => obs.observe(r));
+  </script>
+</body>
+</html>
